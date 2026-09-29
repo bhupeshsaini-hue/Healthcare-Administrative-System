@@ -1,0 +1,103 @@
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import AdminRoute from './components/AdminRoute';
+
+// Public Components
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+
+// Admin Components
+import AdminNavbar from './components/AdminNavbar';
+
+// Public Pages
+import Home from './pages/Home';
+import Doctors from './pages/Doctors';
+import Services from './pages/Services';
+import Appointments from './pages/Appointments';
+import Contact from './pages/Contact';
+import Login from './pages/Login';
+import Profile from './pages/Profile';
+import ForgotPassword from './pages/ForgotPassword';
+
+// Admin Pages
+import AdminDashboard from './pages/admin/Dashboard';
+import ManageDoctors from './pages/admin/ManageDoctors';
+import AddDoctor from './pages/admin/AddDoctor';
+import ManageServices from './pages/admin/ManageServices';
+import AddService from './pages/admin/AddService';
+import AdminAppointments from './pages/admin/Appointments';
+import EditDoctor from './pages/admin/EditDoctor';
+import EditService from './pages/admin/EditService';
+
+// Main layout for public pages
+const MainLayout = () => {
+  return (
+    <>
+      <Navbar />
+      <div style={{ paddingTop: '80px', minHeight: 'calc(100vh - 200px)' }}> 
+        <Outlet />
+      </div>
+      <Footer />
+    </>
+  );
+};
+
+// Admin layout for admin pages
+const AdminLayout = () => {
+  return (
+    <>
+      <AdminNavbar />
+      <div style={{ paddingTop: '80px', paddingBottom: '2rem', minHeight: 'calc(100vh - 80px)' }}>
+        <Outlet />
+      </div>
+    </>
+  );
+};
+
+function App() {
+  return (
+    <AuthProvider>
+      <Router>
+        <Routes>
+        {/* Public Routes */}
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/doctors" element={<Doctors />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/appointments" element={<Appointments />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/profile" element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          } />
+        </Route>
+
+        {/* Admin Routes */}
+        <Route path="/admin" element={
+          <AdminRoute>
+            <AdminLayout />
+          </AdminRoute>
+        }>
+          <Route index element={<AdminDashboard />} />
+          <Route path="doctors" element={<ManageDoctors />} />
+          <Route path="doctors/add" element={<AddDoctor />} />
+          <Route path="doctors/edit/:id" element={<EditDoctor />} />
+          <Route path="services" element={<ManageServices />} />
+          <Route path="services/add" element={<AddService />} />
+          <Route path="services/edit/:id" element={<EditService />} />
+          <Route path="appointments" element={<AdminAppointments />} />
+        </Route>
+
+        {/* Standalone Pages */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+      </Routes>
+    </Router>
+    </AuthProvider>
+  );
+}
+
+export default App;

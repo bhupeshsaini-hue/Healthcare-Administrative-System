@@ -1,0 +1,118 @@
+.login-container {
+  background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary), var(--color-primary-light));
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.login-form-wrapper {
+  width: 100%;
+  max-width: 450px;
+}
+
+.login-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border-radius: var(--radius-lg);
+  padding: 3rem 2rem;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+
+.login-logo {
+  height: 80px;
+  margin: 0 auto 1.5rem auto;
+}
+
+.login-heading {
+  margin-bottom: 0.5rem;
+  color: var(--color-primary-dark);
+}
+
+.login-subheading {
+  margin-bottom: 2rem;
+  color: var(--color-text-light);
+}
+
+.login-form {
+  text-align: left;
+}
+
+.forgot-password-link {
+  display: block;
+  text-align: right;
+  font-size: 0.875rem;
+  margin-bottom: 1.5rem;
+  color: var(--color-primary);
+}
+
+.login-submit-btn {
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  margin: 1rem 0;
+}
+
+.divider-line {
+  flex: 1;
+  height: 1px;
+  background: #e0e0e0;
+}
+
+.divider-text {
+  padding: 0 10px;
+  color: #888;
+  font-size: 0.85rem;
+}
+
+.google-btn {
+  width: 100%;
+  margin-bottom: 1.5rem;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: white;
+  color: #333;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background 0.3s;
+}
+
+.google-btn:hover {
+  background: #f1f1f1;
+}
+
+.google-btn-icon {
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.toggle-form-text {
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.toggle-form-link {
+  color: var(--color-primary);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.back-home-link {
+  display: inline-block;
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+  color: var(--color-text-light);
+}
