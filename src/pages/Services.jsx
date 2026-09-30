@@ -7,7 +7,7 @@ const Services = () => {
   const [services, setServices] = useState([]);
 
   useEffect(() => {
-    setServices(getServices());
+    getServices().then(setServices);
   }, []);
 
   return (

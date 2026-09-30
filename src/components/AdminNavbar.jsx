@@ -25,11 +25,14 @@ const AdminNavbar = () => {
         </button>
         <ul className={`nav-links ${isMobileMenuOpen ? 'show' : ''}`}>
           <li><Link to="/admin" className={isActive('/admin')} onClick={() => setIsMobileMenuOpen(false)}>Dashboard</Link></li>
-          <li><Link to="/admin/doctors" className={isActive('/admin/doctors')} onClick={() => setIsMobileMenuOpen(false)}>List Doctors</Link></li>
-          <li><Link to="/admin/doctors/add" className={isActive('/admin/doctors/add')} onClick={() => setIsMobileMenuOpen(false)}>Add Doctor</Link></li>
-          <li><Link to="/admin/services" className={isActive('/admin/services')} onClick={() => setIsMobileMenuOpen(false)}>List Services</Link></li>
-          <li><Link to="/admin/services/add" className={isActive('/admin/services/add')} onClick={() => setIsMobileMenuOpen(false)}>Add Service</Link></li>
+          <li><Link to="/admin/users" className={isActive('/admin/users')} onClick={() => setIsMobileMenuOpen(false)}>Users</Link></li>
+          <li><Link to="/admin/doctors" className={isActive('/admin/doctors')} onClick={() => setIsMobileMenuOpen(false)}>Doctors</Link></li>
+          <li><Link to="/admin/services" className={isActive('/admin/services')} onClick={() => setIsMobileMenuOpen(false)}>Services</Link></li>
           <li><Link to="/admin/appointments" className={isActive('/admin/appointments')} onClick={() => setIsMobileMenuOpen(false)}>Appointments</Link></li>
+          <li><Link to="/admin/login-history" className={isActive('/admin/login-history')} onClick={() => setIsMobileMenuOpen(false)}>Login History</Link></li>
+          <li><Link to="/admin/payments" className={isActive('/admin/payments')} onClick={() => setIsMobileMenuOpen(false)}>Payments</Link></li>
+          <li><Link to="/admin/admins" className={isActive('/admin/admins')} onClick={() => setIsMobileMenuOpen(false)}>Admin Management</Link></li>
+          <li><Link to="/admin/reports" className={isActive('/admin/reports')} onClick={() => setIsMobileMenuOpen(false)}>Reports</Link></li>
           <li>
             <Link to="/login" className="btn btn-outline" style={{ color: 'white', borderColor: 'white', marginLeft: '1rem' }} onClick={() => setIsMobileMenuOpen(false)}>
               Login

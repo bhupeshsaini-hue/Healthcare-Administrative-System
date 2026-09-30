@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
-import { auth, db } from '../firebase';
+import { auth } from '../firebase';
 
 const AuthContext = createContext();
 
@@ -11,6 +10,7 @@ export function useAuth() {
 
 export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
+  const [mongoUser, setMongoUser] = useState(null);
   const [userRole, setUserRole] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -19,20 +19,37 @@ export function AuthProvider({ children }) {
       if (user) {
         setCurrentUser(user);
         try {
-          const userDoc = await getDoc(doc(db, 'users', user.uid));
-          if (user.email === 'bhupeshsaini112@gmail.com') {
-            setUserRole('admin');
-          } else if (userDoc.exists()) {
-            setUserRole(userDoc.data().role || 'user');
+          const token = await user.getIdToken();
+          // Sync with our backend MongoDB
+          const response = await fetch('http://localhost:5000/api/auth/sync', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              firebaseUid: user.uid,
+              name: user.displayName || user.email.split('@')[0],
+              email: user.email,
+              phone: user.phoneNumber || '',
+              photoURL: user.photoURL || ''
+            })
+          });
+          
+          if (response.ok) {
+            const data = await response.json();
+            setMongoUser(data);
+            setUserRole(data.role);
           } else {
-            setUserRole('user'); // Default fallback
+            setUserRole('user');
           }
         } catch (error) {
-          console.error("Error fetching user role:", error);
+          console.error("Error fetching user role from backend:", error);
           setUserRole('user');
         }
       } else {
         setCurrentUser(null);
+        setMongoUser(null);
         setUserRole(null);
       }
       setLoading(false);
@@ -47,6 +64,7 @@ export function AuthProvider({ children }) {
 
   const value = {
     currentUser,
+    mongoUser,
     userRole,
     isAdmin: userRole === 'admin',
     isAuthenticated: !!currentUser,

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { db } from '../firebase';
-import { doc, getDoc, updateDoc } from 'firebase/firestore';
+import { auth } from '../firebase';
 import '../styles/Login.css';
 
 const Profile = () => {
@@ -15,14 +14,16 @@ const Profile = () => {
     const fetchProfile = async () => {
       if (!currentUser) return;
       try {
-        const docRef = doc(db, 'users', currentUser.uid);
-        const docSnap = await getDoc(docRef);
-        
-        if (docSnap.exists()) {
-          setProfileData(docSnap.data());
+        const token = await currentUser.getIdToken();
+        const res = await fetch('http://localhost:5000/api/users/profile', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setProfileData(data);
           setEditForm({
-            fullName: docSnap.data().fullName || '',
-            phone: docSnap.data().phone || ''
+            fullName: data.name || '',
+            phone: data.phone || ''
           });
         }
       } catch (error) {
@@ -38,14 +39,30 @@ const Profile = () => {
   const handleSave = async (e) => {
     e.preventDefault();
     try {
-      const docRef = doc(db, 'users', currentUser.uid);
-      await updateDoc(docRef, {
-        fullName: editForm.fullName,
-        phone: editForm.phone
+      const token = await currentUser.getIdToken();
+      // Use auth sync endpoint which acts as an upsert/update
+      const res = await fetch('http://localhost:5000/api/auth/sync', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          firebaseUid: currentUser.uid,
+          name: editForm.fullName,
+          email: currentUser.email,
+          phone: editForm.phone,
+          photoURL: currentUser.photoURL || ''
+        })
       });
-      setProfileData({ ...profileData, ...editForm });
-      setIsEditing(false);
-      alert('Profile updated successfully!');
+      if (res.ok) {
+        const data = await res.json();
+        setProfileData(data);
+        setIsEditing(false);
+        alert('Profile updated successfully!');
+      } else {
+        alert('Failed to update profile.');
+      }
     } catch (error) {
       console.error("Error updating profile:", error);
       alert('Failed to update profile.');
@@ -78,7 +95,7 @@ const Profile = () => {
             <div style={{ textAlign: 'left', marginTop: '2rem' }}>
               <div style={{ marginBottom: '1rem' }}>
                 <strong style={{ color: 'var(--color-primary-dark)' }}>Full Name:</strong>
-                <p style={{ margin: '5px 0', color: 'var(--color-text)' }}>{profileData?.fullName || 'Not provided'}</p>
+                <p style={{ margin: '5px 0', color: 'var(--color-text)' }}>{profileData?.name || 'Not provided'}</p>
               </div>
               
               <div style={{ marginBottom: '1rem' }}>

@@ -55,6 +55,7 @@ const Navbar = () => {
               {showAdminLink && (
                 <li><Link to="/admin" className={isActive('/admin')} onClick={() => setIsMobileMenuOpen(false)}>Admin Panel</Link></li>
               )}
+              <li><Link to="/my-appointments" className={isActive('/my-appointments')} onClick={() => setIsMobileMenuOpen(false)}>My Appointments</Link></li>
               <li><Link to="/profile" className={isActive('/profile')} onClick={() => setIsMobileMenuOpen(false)}>Profile</Link></li>
               <li>
                 <button className="btn btn-outline" style={{ color: 'white', borderColor: 'white', cursor: 'pointer', background: 'transparent' }} onClick={handleLogout}>

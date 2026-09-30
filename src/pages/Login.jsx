@@ -5,11 +5,8 @@ import {
   createUserWithEmailAndPassword, 
   signInWithEmailAndPassword,
   GoogleAuthProvider,
-  signInWithPopup,
-  sendEmailVerification
+  signInWithPopup
 } from "firebase/auth";
-import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
-import emailjs from '@emailjs/browser';
 import '../styles/Login.css';
 
 const Login = () => {
@@ -43,16 +40,32 @@ const Login = () => {
     }
   };
 
-  const handleRedirect = async (userId, userEmail) => {
+  const handleRedirect = async (userId, user, customName = '', customPhone = '') => {
     try {
-      if (userEmail === 'bhupeshsaini112@gmail.com') {
-        navigate('/admin');
-        return;
-      }
+      const token = await user.getIdToken();
+      const response = await fetch('http://localhost:5000/api/auth/sync', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          firebaseUid: user.uid,
+          name: customName || user.displayName || user.email.split('@')[0],
+          email: user.email,
+          phone: customPhone || user.phoneNumber || '',
+          photoURL: user.photoURL || ''
+        })
+      });
       
-      const userDoc = await getDoc(doc(db, 'users', userId));
-      if (userDoc.exists() && userDoc.data().role === 'admin') {
-        navigate('/admin');
+      if (response.ok) {
+        const mongoUser = await response.json();
+        if (mongoUser.role === 'admin') {
+          navigate('/admin');
+        } else {
+          // If first-time user and hasn't paid, we could route to payment, but for now just go home
+          navigate('/');
+        }
       } else {
         navigate('/');
       }
@@ -67,29 +80,22 @@ const Login = () => {
       if (isSignUp) {
         if (!showOtpScreen) {
           // Phase 1: Generate OTP and send via EmailJS
-          setIsOtpSending(true);
-          const otp = Math.floor(100000 + Math.random() * 900000).toString();
-          setGeneratedOtp(otp);
-
-          // --- EMAILJS CONFIGURATION ---
-          const serviceId = 'service_ze44u8f';
-          const templateId = 'template_244husc';
-          const publicKey = 'ZMJwjqIQe37o7GM5C';
-          // -----------------------------
-
-          const templateParams = {
-            to_name: fullName,
-            to_email: email,
-            otp: otp,
-          };
-
           try {
-            await emailjs.send(serviceId, templateId, templateParams, publicKey);
-            setShowOtpScreen(true);
-            alert('OTP sent to your email! Please check your inbox.');
+            const res = await fetch('http://localhost:5000/api/auth/send-otp', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email, name: fullName })
+            });
+            if (res.ok) {
+              setShowOtpScreen(true);
+              alert('OTP sent to your email! Please check your inbox.');
+            } else {
+              const errorData = await res.json();
+              alert(errorData.error || 'Failed to send OTP.');
+            }
           } catch (error) {
             console.error("Failed to send OTP:", error);
-            alert("EmailJS Error: " + (error.text || error.message || JSON.stringify(error)));
+            alert("Network Error: Failed to send OTP.");
           } finally {
             setIsOtpSending(false);
           }
@@ -97,27 +103,29 @@ const Login = () => {
         }
 
         // Phase 2: Verify OTP and create account
-        if (userOtpInput === generatedOtp) {
+        try {
+          const res = await fetch('http://localhost:5000/api/auth/verify-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, otp: userOtpInput })
+          });
+          
+          if (!res.ok) {
+            const errorData = await res.json();
+            alert(errorData.error || "Invalid OTP. Please try again.");
+            return;
+          }
+
           const userCredential = await createUserWithEmailAndPassword(auth, email, password);
           const user = userCredential.user;
           
-          const defaultRole = email === 'bhupeshsaini112@gmail.com' ? 'admin' : 'user';
-
-          await setDoc(doc(db, 'users', user.uid), {
-            fullName,
-            phone,
-            email: user.email,
-            photoURL: user.photoURL || '',
-            provider: 'password',
-            role: defaultRole,
-            createdAt: serverTimestamp()
-          });
-
           alert('Account created successfully!');
           sessionStorage.setItem('2fa_verified', 'true');
-          navigate('/');
-        } else {
-          alert("Invalid OTP. Please try again.");
+          await handleRedirect(user.uid, user, fullName, phone);
+        } catch (error) {
+          console.error(error.code || error, error.message || "");
+          if (error.code) alert(getErrorMessage(error));
+          else alert("Failed to verify OTP.");
         }
       } else {
         if (!showOtpScreen) {
@@ -125,28 +133,22 @@ const Login = () => {
           const userCredential = await signInWithEmailAndPassword(auth, email, password);
           
           setIsOtpSending(true);
-          const otp = Math.floor(100000 + Math.random() * 900000).toString();
-          setGeneratedOtp(otp);
-
-          // --- EMAILJS CONFIGURATION ---
-          const serviceId = 'service_ze44u8f';
-          const templateId = 'template_244husc';
-          const publicKey = 'ZMJwjqIQe37o7GM5C';
-          // -----------------------------
-
-          const templateParams = {
-            to_name: userCredential.user.displayName || email,
-            to_email: email,
-            otp: otp,
-          };
-
           try {
-            await emailjs.send(serviceId, templateId, templateParams, publicKey);
-            setShowOtpScreen(true);
-            alert('OTP sent to your email! Please check your inbox.');
+            const res = await fetch('http://localhost:5000/api/auth/send-otp', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email, name: userCredential.user.displayName || email })
+            });
+            if (res.ok) {
+              setShowOtpScreen(true);
+              alert('OTP sent to your email! Please check your inbox.');
+            } else {
+              const errorData = await res.json();
+              alert(errorData.error || 'Failed to send OTP.');
+            }
           } catch (error) {
             console.error("Failed to send OTP:", error);
-            alert("Failed to send OTP. Have you configured EmailJS credentials in Login.jsx?");
+            alert("Network Error: Failed to send OTP.");
           } finally {
             setIsOtpSending(false);
           }
@@ -154,16 +156,28 @@ const Login = () => {
         }
 
         // Phase 2 Login: Verify OTP
-        if (userOtpInput === generatedOtp) {
+        try {
+          const res = await fetch('http://localhost:5000/api/auth/verify-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, otp: userOtpInput })
+          });
+          
+          if (!res.ok) {
+            const errorData = await res.json();
+            alert(errorData.error || "Invalid OTP. Please try again.");
+            return;
+          }
+
           sessionStorage.setItem('2fa_verified', 'true');
-          // Wait for auth state to be updated, then redirect based on role
           if (auth.currentUser) {
-             await handleRedirect(auth.currentUser.uid, auth.currentUser.email);
+             await handleRedirect(auth.currentUser.uid, auth.currentUser);
           } else {
              navigate('/');
           }
-        } else {
-          alert("Invalid OTP. Please try again.");
+        } catch (error) {
+          console.error(error);
+          alert("Failed to verify OTP.");
         }
       }
     } catch (error) {
@@ -178,31 +192,7 @@ const Login = () => {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
 
-      const userDocRef = doc(db, 'users', user.uid);
-      const userDocSnap = await getDoc(userDocRef);
-
-      if (!userDocSnap.exists()) {
-        const defaultRole = user.email === 'bhupeshsaini112@gmail.com' ? 'admin' : 'user';
-        
-        // User does not exist, create a new doc with default role
-        await setDoc(userDocRef, {
-          fullName: user.displayName || '',
-          phone: user.phoneNumber || '',
-          email: user.email || '',
-          photoURL: user.photoURL || '',
-          provider: 'google',
-          role: defaultRole,
-          createdAt: serverTimestamp()
-        });
-      } else {
-        // User exists, update fields but DO NOT overwrite role
-        await setDoc(userDocRef, {
-          fullName: user.displayName || userDocSnap.data().fullName || '',
-          photoURL: user.photoURL || userDocSnap.data().photoURL || '',
-        }, { merge: true });
-      }
-
-      await handleRedirect(user.uid, user.email);
+      await handleRedirect(user.uid, user);
     } catch (error) {
       console.error(error.code, error.message);
       alert(getErrorMessage(error));

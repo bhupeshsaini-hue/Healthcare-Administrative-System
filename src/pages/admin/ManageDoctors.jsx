@@ -7,13 +7,13 @@ const ManageDoctors = () => {
   const [doctors, setDoctors] = useState([]);
 
   useEffect(() => {
-    setDoctors(getDoctors());
+    getDoctors().then(setDoctors);
   }, []);
 
   const handleDelete = (id, name) => {
     if (window.confirm(`Are you sure you want to delete ${name}?`)) {
       deleteDoctor(id);
-      setDoctors(getDoctors()); // Refresh the list
+      getDoctors().then(setDoctors); // Refresh the list
     }
   };
 

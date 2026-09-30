@@ -1,16 +1,37 @@
 import React, { useState, useEffect } from 'react';
 import GlassCard from '../../components/GlassCard';
-import { getDoctorAppointments, getServiceAppointments } from '../../data/mockData';
+import { useAuth } from '../../context/AuthContext';
+import { auth } from '../../firebase';
 
 const AdminAppointments = () => {
   const [activeTab, setActiveTab] = useState('doctor');
   const [docApps, setDocApps] = useState([]);
   const [srvApps, setSrvApps] = useState([]);
+  const { currentUser } = useAuth();
 
   useEffect(() => {
-    setDocApps(getDoctorAppointments());
-    setSrvApps(getServiceAppointments());
-  }, []);
+    const fetchApps = async () => {
+      try {
+        const token = await auth.currentUser?.getIdToken();
+        const res = await fetch('http://localhost:5000/api/appointments', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          // Split appointments based on whether they have a doctorName or just a service/department
+          // Assuming doctor appointments have a specific doctor, service appointments might just have department
+          const dApps = data.filter(a => a.doctorName);
+          const sApps = data.filter(a => !a.doctorName);
+          
+          setDocApps(dApps);
+          setSrvApps(sApps);
+        }
+      } catch (error) {
+        console.error('Error fetching appointments:', error);
+      }
+    };
+    fetchApps();
+  }, [currentUser]);
 
   const getStatusColor = (status) => {
     switch(status) {

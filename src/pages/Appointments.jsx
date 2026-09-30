@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import GlassCard from '../components/GlassCard';
-import { db } from '../firebase';
-import { collection, addDoc, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
+
 import { useAuth } from '../context/AuthContext';
 
 import { useLocation } from 'react-router-dom';
@@ -38,13 +37,23 @@ const Appointments = () => {
     setShowQRModal(false);
     
     try {
-      const docRef = await addDoc(collection(db, 'appointments'), appointmentDataState);
-      const appointmentRef = doc(db, 'appointments', docRef.id);
-      await updateDoc(appointmentRef, {
-        paymentStatus: 'paid'
+      const token = await currentUser?.getIdToken();
+      const response = await fetch('http://localhost:5000/api/appointments', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token && { 'Authorization': `Bearer ${token}` })
+        },
+        body: JSON.stringify({
+          ...appointmentDataState,
+          paymentStatus: 'paid'
+        })
       });
-    } catch (dbError) {
-      console.warn('Skipping Firestore save:', dbError);
+      if (!response.ok) {
+        console.error('Failed to save appointment to backend');
+      }
+    } catch (apiError) {
+      console.warn('Skipping backend save error:', apiError);
     }
     
     // UI processing effect
@@ -57,8 +66,7 @@ const Appointments = () => {
     
     const formData = new FormData(e.target);
     const appointmentData = {
-      firstName: formData.get('firstName'),
-      lastName: formData.get('lastName'),
+      patientName: `${formData.get('firstName')} ${formData.get('lastName')}`,
       email: formData.get('email'),
       phone: formData.get('phone'),
       department: formData.get('department'),
@@ -66,9 +74,7 @@ const Appointments = () => {
       time: formData.get('time'),
       message: formData.get('message'),
       paymentStatus: 'pending',
-      createdAt: serverTimestamp(),
-      userId: currentUser ? currentUser.uid : null,
-      amount: 1 // Updated to 1 INR for presentation
+      amount: 1
     };
 
     setAppointmentDataState(appointmentData);

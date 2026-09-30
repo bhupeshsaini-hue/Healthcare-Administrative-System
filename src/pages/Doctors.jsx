@@ -9,7 +9,7 @@ const Doctors = () => {
   const [doctors, setDoctors] = useState([]);
 
   useEffect(() => {
-    setDoctors(getDoctors());
+    getDoctors().then(setDoctors);
   }, []);
 
   const filteredDoctors = doctors.filter(doc => 

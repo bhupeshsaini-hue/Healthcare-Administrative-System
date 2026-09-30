@@ -20,6 +20,7 @@ import Contact from './pages/Contact';
 import Login from './pages/Login';
 import Profile from './pages/Profile';
 import ForgotPassword from './pages/ForgotPassword';
+import MyAppointments from './pages/MyAppointments';
 
 // Admin Pages
 import AdminDashboard from './pages/admin/Dashboard';
@@ -30,6 +31,11 @@ import AddService from './pages/admin/AddService';
 import AdminAppointments from './pages/admin/Appointments';
 import EditDoctor from './pages/admin/EditDoctor';
 import EditService from './pages/admin/EditService';
+import AdminUsers from './pages/admin/AdminUsers';
+import AdminManagement from './pages/admin/AdminManagement';
+import AdminLoginHistory from './pages/admin/AdminLoginHistory';
+import AdminPayments from './pages/admin/AdminPayments';
+import AdminReports from './pages/admin/AdminReports';
 
 // Main layout for public pages
 const MainLayout = () => {
@@ -73,6 +79,11 @@ function App() {
               <Profile />
             </ProtectedRoute>
           } />
+          <Route path="/my-appointments" element={
+            <ProtectedRoute>
+              <MyAppointments />
+            </ProtectedRoute>
+          } />
         </Route>
 
         {/* Admin Routes */}
@@ -89,6 +100,11 @@ function App() {
           <Route path="services/add" element={<AddService />} />
           <Route path="services/edit/:id" element={<EditService />} />
           <Route path="appointments" element={<AdminAppointments />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="admins" element={<AdminManagement />} />
+          <Route path="login-history" element={<AdminLoginHistory />} />
+          <Route path="payments" element={<AdminPayments />} />
+          <Route path="reports" element={<AdminReports />} />
         </Route>
 
         {/* Standalone Pages */}

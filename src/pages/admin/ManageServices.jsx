@@ -7,13 +7,13 @@ const ManageServices = () => {
   const [services, setServices] = useState([]);
 
   useEffect(() => {
-    setServices(getServices());
+    getServices().then(setServices);
   }, []);
 
   const handleDelete = (id, title) => {
     if (window.confirm(`Are you sure you want to delete ${title}?`)) {
       deleteService(id);
-      setServices(getServices());
+      getServices().then(setServices);
     }
   };
 
