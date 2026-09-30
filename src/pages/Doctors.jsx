@@ -5,7 +5,6 @@ import { getDoctors } from '../data/mockData';
 
 const Doctors = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDoctor, setSelectedDoctor] = useState(null);
   const [doctors, setDoctors] = useState([]);
 
   useEffect(() => {
@@ -53,8 +52,8 @@ const Doctors = () => {
                 <p style={{ color: 'var(--color-primary)', fontWeight: '500', marginBottom: '1rem' }}>{doc.spec}</p>
                 <p>{doc.desc}</p>
                 <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', marginTop: '1rem', flexWrap: 'wrap' }}>
-                  <button onClick={() => setSelectedDoctor(doc)} className="btn btn-outline">View Profile</button>
-                  <Link to="/appointments" className="btn btn-primary">Book Appointment</Link>
+                  <Link to={`/doctors/${doc._id || doc.id}`} className="btn btn-outline">View Profile</Link>
+                  <Link to={`/appointments?department=${encodeURIComponent(doc.spec)}`} className="btn btn-primary">Book Appointment</Link>
                 </div>
               </GlassCard>
             ))
@@ -67,79 +66,6 @@ const Doctors = () => {
         </div>
       </section>
 
-      {/* Doctor Profile Modal */}
-      {selectedDoctor && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
-          backgroundColor: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(8px)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000,
-          padding: '1rem', animation: 'fadeIn 0.3s ease-out'
-        }}>
-          <div style={{
-            background: 'white', borderRadius: '24px', maxWidth: '650px', width: '100%',
-            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)', position: 'relative', 
-            overflowY: 'auto', overflowX: 'hidden', maxHeight: '90vh'
-          }}>
-            {/* Header Gradient */}
-            <div style={{ background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)', height: '120px', width: '100%' }}></div>
-            
-            <button 
-              onClick={() => setSelectedDoctor(null)}
-              style={{ position: 'absolute', top: '15px', right: '20px', background: 'rgba(255,255,255,0.2)', border: 'none', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', cursor: 'pointer', color: 'white', transition: 'all 0.2s', backdropFilter: 'blur(4px)', zIndex: 2 }}
-              onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.3)'}
-              onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.2)'}
-            >
-              &times;
-            </button>
-
-            <div style={{ padding: '0 2.5rem 2.5rem 2.5rem' }}>
-              {/* Profile Image & Title */}
-              <div style={{ display: 'flex', alignItems: 'flex-start', marginTop: '-60px', marginBottom: '2rem', gap: '1.5rem', flexWrap: 'wrap' }}>
-                <img src={selectedDoctor.image} alt={selectedDoctor.name} style={{ width: '120px', height: '120px', borderRadius: '50%', objectFit: 'cover', objectPosition: 'top', border: '5px solid white', boxShadow: 'var(--shadow-md)' }} />
-                <div style={{ marginTop: '70px' }}>
-                  <h2 style={{ color: 'var(--color-primary-dark)', margin: '0 0 0.25rem 0', fontSize: '2rem' }}>{selectedDoctor.name}</h2>
-                  <span style={{ display: 'inline-block', background: 'var(--color-primary-light)', color: 'var(--color-primary-dark)', padding: '0.4rem 1rem', borderRadius: '50px', fontWeight: '600', fontSize: '0.9rem' }}>{selectedDoctor.spec}</span>
-                </div>
-              </div>
-              
-              <p style={{ fontSize: '1.1rem', color: 'var(--color-text)', lineHeight: '1.6', marginBottom: '2rem' }}>"{selectedDoctor.desc}"</p>
-
-              {/* Stats Grid */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
-                <div style={{ background: 'linear-gradient(to right bottom, #f0f9ff, #e0f2fe)', padding: '1.5rem', borderRadius: '16px', border: '1px solid #bae6fd' }}>
-                  <div style={{ color: '#0369a1', fontSize: '0.85rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem' }}>Experience</div>
-                  <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#075985' }}>{selectedDoctor.experience}</div>
-                </div>
-                <div style={{ background: 'linear-gradient(to right bottom, #f0fdf4, #dcfce7)', padding: '1.5rem', borderRadius: '16px', border: '1px solid #bbf7d0' }}>
-                  <div style={{ color: '#15803d', fontSize: '0.85rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem' }}>Patients Treated</div>
-                  <div style={{ fontSize: '1.5rem', fontWeight: '800', color: '#166534' }}>{selectedDoctor.patientsTreated}</div>
-                </div>
-              </div>
-
-              {/* Details Sections */}
-              <div style={{ marginBottom: '1.5rem' }}>
-                <h4 style={{ color: 'var(--color-primary-dark)', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', background: 'var(--color-primary)' }}></span>
-                  Education & Training
-                </h4>
-                <p style={{ color: 'var(--color-text)', paddingLeft: '1rem', lineHeight: '1.5' }}>{selectedDoctor.education}</p>
-              </div>
-
-              <div style={{ marginBottom: '2.5rem' }}>
-                <h4 style={{ color: 'var(--color-primary-dark)', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', background: 'var(--color-primary)' }}></span>
-                  Medical Achievements
-                </h4>
-                <p style={{ color: 'var(--color-text)', paddingLeft: '1rem', lineHeight: '1.5' }}>{selectedDoctor.achievements}</p>
-              </div>
-              
-              <Link to="/appointments" className="btn btn-primary" style={{ width: '100%', textAlign: 'center', display: 'block', padding: '1rem', fontSize: '1.1rem', borderRadius: '12px', boxShadow: '0 10px 15px -3px rgba(0, 119, 182, 0.3)' }}>
-                Book Appointment Now
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 };

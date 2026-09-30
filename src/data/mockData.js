@@ -15,6 +15,11 @@ export const getDoctors = async () => {
   return await res.json();
 };
 
+export const getDoctorById = async (id) => {
+  const res = await fetch(`${API_URL}/doctors/${id}`, { headers: await getHeaders() });
+  return await res.json();
+};
+
 export const addDoctor = async (doctorObj) => {
   const res = await fetch(`${API_URL}/doctors`, {
     method: 'POST',

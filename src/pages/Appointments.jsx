@@ -4,6 +4,7 @@ import GlassCard from '../components/GlassCard';
 import { useAuth } from '../context/AuthContext';
 
 import { useLocation } from 'react-router-dom';
+import { getServices } from '../data/mockData';
 
 const Appointments = () => {
   const { currentUser } = useAuth();
@@ -12,6 +13,26 @@ const Appointments = () => {
   const [showQRModal, setShowQRModal] = useState(false);
   const [timeLeft, setTimeLeft] = useState(300);
   const [appointmentDataState, setAppointmentDataState] = useState(null);
+  
+  const [services, setServices] = useState([]);
+  const [loadingServices, setLoadingServices] = useState(true);
+  const [errorServices, setErrorServices] = useState('');
+
+  useEffect(() => {
+    const fetchServices = async () => {
+      try {
+        setLoadingServices(true);
+        const data = await getServices();
+        setServices(data);
+      } catch (err) {
+        console.error('Failed to load services:', err);
+        setErrorServices('Failed to load departments');
+      } finally {
+        setLoadingServices(false);
+      }
+    };
+    fetchServices();
+  }, []);
 
   useEffect(() => {
     let timer;
@@ -87,77 +108,84 @@ const Appointments = () => {
   const paymentStatus = urlParams.get('payment');
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '120px 20px 40px 20px', background: 'url(\'data:image/svg+xml;utf8,<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="%230077b6" opacity="0.1"/></pattern></defs><rect width="100%" height="100%" fill="url(%23dots)"/></svg>\') var(--color-bg-light)' }}>
-      <GlassCard animate className="appointment-card" style={{ width: '100%', maxWidth: '600px' }}>
-        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <h2>Book an Appointment</h2>
-          <p>Fill out the form below and we will confirm your slot.</p>
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '80px 20px 20px 20px', background: 'url(\'data:image/svg+xml;utf8,<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="%230077b6" opacity="0.1"/></pattern></defs><rect width="100%" height="100%" fill="url(%23dots)"/></svg>\') var(--color-bg-light)' }}>
+      <GlassCard animate className="appointment-card" style={{ width: '100%', maxWidth: '700px', padding: '1.5rem' }}>
+        <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
+          <h2 style={{ margin: '0 0 0.5rem 0' }}>Book an Appointment</h2>
+          <p style={{ margin: 0, fontSize: '0.9rem' }}>Fill out the form below and we will confirm your slot.</p>
         </div>
 
         {paymentStatus === 'success' && (
-          <div style={{ padding: '1rem', marginBottom: '1rem', backgroundColor: '#d1fae5', color: '#065f46', borderRadius: '8px', textAlign: 'center' }}>
+          <div style={{ padding: '0.75rem', marginBottom: '1rem', backgroundColor: '#d1fae5', color: '#065f46', borderRadius: '8px', textAlign: 'center' }}>
             <strong>Payment Successful!</strong> Your appointment is confirmed.
           </div>
         )}
 
         {paymentStatus === 'cancelled' && (
-          <div style={{ padding: '1rem', marginBottom: '1rem', backgroundColor: '#fee2e2', color: '#991b1b', borderRadius: '8px', textAlign: 'center' }}>
+          <div style={{ padding: '0.75rem', marginBottom: '1rem', backgroundColor: '#fee2e2', color: '#991b1b', borderRadius: '8px', textAlign: 'center' }}>
             <strong>Payment Cancelled.</strong> Please try booking again.
           </div>
         )}
         
-        <form onSubmit={handleSubmit}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
-            <div className="form-group">
-              <label className="form-label" htmlFor="firstName">First Name</label>
-              <input type="text" id="firstName" name="firstName" className="form-control" required placeholder="John" />
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '0.75rem' }}>
+            <div className="form-group" style={{ flex: '1 1 calc(50% - 0.5rem)', minWidth: '200px', marginBottom: 0 }}>
+              <label className="form-label" style={{ fontSize: '0.85rem', marginBottom: '0.2rem' }} htmlFor="firstName">First Name</label>
+              <input type="text" id="firstName" name="firstName" className="form-control" style={{ padding: '0.4rem 0.75rem', height: '36px' }} required placeholder="John" />
             </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor="lastName">Last Name</label>
-              <input type="text" id="lastName" name="lastName" className="form-control" required placeholder="Doe" />
-            </div>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
-            <div className="form-group">
-              <label className="form-label" htmlFor="email">Email</label>
-              <input type="email" id="email" name="email" className="form-control" required placeholder="john@example.com" />
-            </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor="phone">Phone</label>
-              <input type="tel" id="phone" name="phone" className="form-control" required placeholder="+1 234 567 8900" />
+            <div className="form-group" style={{ flex: '1 1 calc(50% - 0.5rem)', minWidth: '200px', marginBottom: 0 }}>
+              <label className="form-label" style={{ fontSize: '0.85rem', marginBottom: '0.2rem' }} htmlFor="lastName">Last Name</label>
+              <input type="text" id="lastName" name="lastName" className="form-control" style={{ padding: '0.4rem 0.75rem', height: '36px' }} required placeholder="Doe" />
             </div>
           </div>
 
-          <div className="form-group">
-            <label className="form-label" htmlFor="department">Department</label>
-            <select id="department" name="department" className="form-control" required defaultValue="">
-              <option value="" disabled>Select Department</option>
-              <option value="general">General Checkup</option>
-              <option value="cardiology">Cardiology</option>
-              <option value="pediatrics">Pediatrics</option>
-              <option value="neurology">Neurology</option>
-              <option value="orthopedics">Orthopedics</option>
-            </select>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
-            <div className="form-group">
-              <label className="form-label" htmlFor="date">Date</label>
-              <input type="date" id="date" name="date" className="form-control" required />
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '0.75rem' }}>
+            <div className="form-group" style={{ flex: '1 1 calc(50% - 0.5rem)', minWidth: '200px', marginBottom: 0 }}>
+              <label className="form-label" style={{ fontSize: '0.85rem', marginBottom: '0.2rem' }} htmlFor="phone">Phone</label>
+              <input type="tel" id="phone" name="phone" className="form-control" style={{ padding: '0.4rem 0.75rem', height: '36px' }} required placeholder="+91 9876543210" />
             </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor="time">Time</label>
-              <input type="time" id="time" name="time" className="form-control" required />
+            <div className="form-group" style={{ flex: '1 1 calc(50% - 0.5rem)', minWidth: '200px', marginBottom: 0 }}>
+              <label className="form-label" style={{ fontSize: '0.85rem', marginBottom: '0.2rem' }} htmlFor="email">Email</label>
+              <input type="email" id="email" name="email" className="form-control" style={{ padding: '0.4rem 0.75rem', height: '36px' }} required placeholder="john@example.com" />
             </div>
           </div>
 
-          <div className="form-group">
-            <label className="form-label" htmlFor="message">Additional Notes</label>
-            <textarea id="message" name="message" className="form-control" rows="3" placeholder="Any specific symptoms or requests?"></textarea>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '0.75rem' }}>
+            <div className="form-group" style={{ flex: '1 1 calc(50% - 0.5rem)', minWidth: '200px', marginBottom: 0 }}>
+              <label className="form-label" style={{ fontSize: '0.85rem', marginBottom: '0.2rem' }} htmlFor="department">Department</label>
+              <select id="department" name="department" className="form-control" style={{ padding: '0.4rem 0.75rem', height: '36px' }} required defaultValue="">
+                <option value="" disabled>Select Department</option>
+                {loadingServices ? (
+                  <option value="" disabled>Loading departments...</option>
+                ) : errorServices ? (
+                  <option value="" disabled>{errorServices}</option>
+                ) : services.length > 0 ? (
+                  services.map(svc => (
+                    <option key={svc.id || svc._id} value={svc.title}>{svc.title}</option>
+                  ))
+                ) : (
+                  <option value="" disabled>No departments available</option>
+                )}
+              </select>
+            </div>
+            <div style={{ flex: '1 1 calc(50% - 0.5rem)', minWidth: '200px', display: 'flex', gap: '1rem' }}>
+              <div className="form-group" style={{ flex: '1', marginBottom: 0 }}>
+                <label className="form-label" style={{ fontSize: '0.85rem', marginBottom: '0.2rem' }} htmlFor="date">Date</label>
+                <input type="date" id="date" name="date" className="form-control" style={{ padding: '0.4rem 0.75rem', height: '36px' }} required />
+              </div>
+              <div className="form-group" style={{ flex: '1', marginBottom: 0 }}>
+                <label className="form-label" style={{ fontSize: '0.85rem', marginBottom: '0.2rem' }} htmlFor="time">Time</label>
+                <input type="time" id="time" name="time" className="form-control" style={{ padding: '0.4rem 0.75rem', height: '36px' }} required />
+              </div>
+            </div>
           </div>
 
-          <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '1rem' }} disabled={loading}>
+          <div className="form-group" style={{ marginBottom: 0, marginTop: '0.75rem' }}>
+            <label className="form-label" style={{ fontSize: '0.85rem', marginBottom: '0.2rem' }} htmlFor="message">Additional Notes</label>
+            <textarea id="message" name="message" className="form-control" style={{ padding: '0.5rem 0.75rem' }} rows="2" placeholder="Any specific symptoms or requests?"></textarea>
+          </div>
+
+          <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '1rem', padding: '0.6rem' }} disabled={loading}>
             {loading ? 'Processing...' : 'Proceed to Payment (1 INR)'}
           </button>
         </form>

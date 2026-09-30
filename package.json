@@ -5,10 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "lint": "oxlint",
-    "preview": "vite preview",
-    "start:all": "concurrently \"npm run dev\" \"cd server && npm start\""
+    "start": "npm start --prefix server"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
