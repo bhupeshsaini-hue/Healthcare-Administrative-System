@@ -1,15 +1,27 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import GlassCard from '../components/GlassCard';
 import { getDoctors } from '../data/mockData';
 
 const Doctors = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [doctors, setDoctors] = useState([]);
+  const [selectedDoctor, setSelectedDoctor] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     getDoctors().then(setDoctors);
   }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setSelectedDoctor(null);
+    };
+    if (selectedDoctor) {
+      document.addEventListener('keydown', handleKeyDown);
+    }
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [selectedDoctor]);
 
   const filteredDoctors = doctors.filter(doc => 
     doc.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -52,7 +64,7 @@ const Doctors = () => {
                 <p style={{ color: 'var(--color-primary)', fontWeight: '500', marginBottom: '1rem' }}>{doc.spec}</p>
                 <p>{doc.desc}</p>
                 <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', marginTop: '1rem', flexWrap: 'wrap' }}>
-                  <Link to={`/doctors/${doc._id || doc.id}`} className="btn btn-outline">View Profile</Link>
+                  <button onClick={() => setSelectedDoctor(doc)} className="btn btn-outline">View Profile</button>
                   <Link to={`/appointments?department=${encodeURIComponent(doc.spec)}`} className="btn btn-primary">Book Appointment</Link>
                 </div>
               </GlassCard>
@@ -66,8 +78,100 @@ const Doctors = () => {
         </div>
       </section>
 
+      {/* COMPACT DOCTOR PROFILE MODAL */}
+      {selectedDoctor && (
+        <div 
+          onClick={() => setSelectedDoctor(null)}
+          style={{
+            position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
+            backgroundColor: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(4px)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999,
+            padding: '1rem', animation: 'fadeIn 0.2s ease-out'
+          }}
+        >
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: 'white', borderRadius: '24px', width: '100%', maxWidth: '750px',
+              maxHeight: '90vh', overflowY: 'auto', position: 'relative',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)'
+            }}
+          >
+            <button 
+              onClick={() => setSelectedDoctor(null)}
+              style={{
+                position: 'absolute', top: '1rem', right: '1rem', background: '#f1f5f9',
+                border: 'none', borderRadius: '50%', width: '36px', height: '36px',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: '1.2rem', cursor: 'pointer', color: '#64748b', zIndex: 10
+              }}
+            >
+              &times;
+            </button>
+
+            <div style={{ padding: '2rem' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem', alignItems: 'flex-start' }}>
+                
+                {/* Column 1: Photo */}
+                <div style={{ flex: '0 0 auto', width: '200px', margin: '0 auto' }}>
+                  <img 
+                    src={selectedDoctor.image} 
+                    alt={selectedDoctor.name} 
+                    style={{ width: '200px', height: '200px', borderRadius: '20px', objectFit: 'cover', boxShadow: 'var(--shadow-md)' }} 
+                  />
+                </div>
+
+                {/* Column 2: Details */}
+                <div style={{ flex: '1 1 300px' }}>
+                  <h2 style={{ fontSize: '2rem', color: 'var(--color-primary-dark)', margin: '0 0 0.5rem 0' }}>{selectedDoctor.name}</h2>
+                  <div style={{ display: 'inline-block', background: 'var(--color-primary)', color: 'white', padding: '0.3rem 1rem', borderRadius: '50px', fontSize: '0.9rem', fontWeight: 'bold', marginBottom: '1rem' }}>
+                    {selectedDoctor.spec}
+                  </div>
+                  <p style={{ color: 'var(--color-text)', fontSize: '1.05rem', fontStyle: 'italic', marginBottom: '1.5rem' }}>
+                    "{selectedDoctor.desc}"
+                  </p>
+
+                  <div style={{ display: 'flex', gap: '1.5rem', marginBottom: '1.5rem' }}>
+                    <div>
+                      <div style={{ fontSize: '0.8rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 'bold' }}>Experience</div>
+                      <div style={{ fontSize: '1.2rem', color: 'var(--color-primary-dark)', fontWeight: 'bold' }}>{selectedDoctor.experience || '10+ Years'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '0.8rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 'bold' }}>Patients Treated</div>
+                      <div style={{ fontSize: '1.2rem', color: 'var(--color-primary-dark)', fontWeight: 'bold' }}>{selectedDoctor.patientsTreated || '5,000+'}</div>
+                    </div>
+                  </div>
+
+                  <div style={{ marginBottom: '1rem' }}>
+                    <h4 style={{ color: 'var(--color-primary-dark)', margin: '0 0 0.5rem 0' }}>Education & Training</h4>
+                    <p style={{ margin: 0, color: 'var(--color-text)', fontSize: '0.95rem' }}>{selectedDoctor.education || 'MBBS, MD - Specialized Training'}</p>
+                  </div>
+
+                  <div style={{ marginBottom: '2rem' }}>
+                    <h4 style={{ color: 'var(--color-primary-dark)', margin: '0 0 0.5rem 0' }}>Medical Achievements</h4>
+                    <p style={{ margin: 0, color: 'var(--color-text)', fontSize: '0.95rem' }}>{selectedDoctor.achievements || 'Recognized for Excellence in Medical Practice'}</p>
+                  </div>
+
+                  <button 
+                    onClick={() => {
+                      setSelectedDoctor(null);
+                      navigate(`/appointments?department=${encodeURIComponent(selectedDoctor.spec)}`);
+                    }}
+                    className="btn btn-primary" 
+                    style={{ width: '100%', padding: '0.75rem', fontSize: '1.1rem' }}
+                  >
+                    Book Appointment Now
+                  </button>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };
 
 export default Doctors;
+

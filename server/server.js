@@ -32,10 +32,7 @@ const app = express();
 // Middleware
 app.use(cors());
 
-// MongoDB Connection
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/medicare')
-  .then(() => console.log('Connected to MongoDB'))
-  .catch(err => console.error('MongoDB connection error:', err));
+// We will connect to MongoDB later in the connectDB function
 
 // Webhook endpoint needs raw body
 app.post('/api/webhook', express.raw({type: 'application/json'}), async (request, response) => {
@@ -70,6 +67,10 @@ app.post('/api/webhook', express.raw({type: 'application/json'}), async (request
 // For all other routes, use JSON parser
 app.use(express.json());
 
+// Serve uploads folder as static files
+const path = require('path');
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
 // Routes
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
@@ -80,6 +81,7 @@ const loginHistoryRoutes = require('./routes/loginHistory');
 const paymentRoutes = require('./routes/payments');
 const reportRoutes = require('./routes/reports');
 const adminRoutes = require('./routes/admin');
+const uploadRoutes = require('./routes/upload');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
@@ -90,6 +92,7 @@ app.use('/api/login-history', loginHistoryRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/upload', uploadRoutes);
 
 app.post('/api/payment/create-checkout-session', async (req, res) => {
   try {
@@ -127,7 +130,49 @@ app.post('/api/payment/create-checkout-session', async (req, res) => {
   }
 });
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+app.get('/api/health', (req, res) => {
+  const dbState = mongoose.connection.readyState;
+  const states = {
+    0: 'disconnected',
+    1: 'connected',
+    2: 'connecting',
+    3: 'disconnecting',
+  };
+  res.json({
+    success: true,
+    server: 'ok',
+    database: states[dbState] || 'unknown',
+  });
 });
+
+const PORT = process.env.PORT || 5000;
+
+const connectDB = async () => {
+  try {
+    console.log('[Backend]');
+    console.log('Connecting to MongoDB...');
+    await mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/medicare', {
+      serverSelectionTimeoutMS: 5000, // Timeout after 5s instead of 30s
+    });
+    console.log('MongoDB connected successfully');
+    
+    const server = app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+      console.log('API ready');
+    });
+
+    server.on('error', (e) => {
+      if (e.code === 'EADDRINUSE') {
+        console.error(`\n[Error] Port ${PORT} is already in use. Please stop any running backend instances or processes using this port.\n`);
+        process.exit(1);
+      } else {
+        console.error('[Error] Server error:', e);
+      }
+    });
+  } catch (err) {
+    console.error('MongoDB connection error:', err.message);
+    process.exit(1);
+  }
+};
+
+connectDB();

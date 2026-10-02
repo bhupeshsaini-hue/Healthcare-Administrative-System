@@ -46,6 +46,22 @@ export const updateDoctor = async (id, updatedData) => {
   return await res.json();
 };
 
+export const uploadImage = async (file) => {
+  const formData = new FormData();
+  formData.append('image', file);
+  
+  const token = auth.currentUser ? await auth.currentUser.getIdToken() : null;
+  
+  const res = await fetch(`${API_URL}/upload`, {
+    method: 'POST',
+    headers: {
+      ...(token && { 'Authorization': `Bearer ${token}` })
+    },
+    body: formData
+  });
+  return await res.json();
+};
+
 export const getServices = async () => {
   const res = await fetch(`${API_URL}/services`, { headers: await getHeaders() });
   return await res.json();

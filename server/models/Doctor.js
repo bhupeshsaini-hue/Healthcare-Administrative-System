@@ -8,7 +8,8 @@ const doctorSchema = new mongoose.Schema({
   desc: { type: String },
   achievements: { type: String },
   image: { type: String },
-  patientsTreated: { type: String }
+  patientsTreated: { type: String },
+  isActive: { type: Boolean, default: true }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Doctor', doctorSchema);

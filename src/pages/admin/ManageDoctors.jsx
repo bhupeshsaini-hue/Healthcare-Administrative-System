@@ -10,9 +10,9 @@ const ManageDoctors = () => {
     getDoctors().then(setDoctors);
   }, []);
 
-  const handleDelete = (id, name) => {
+  const handleDelete = async (id, name) => {
     if (window.confirm(`Are you sure you want to delete ${name}?`)) {
-      deleteDoctor(id);
+      await deleteDoctor(id);
       getDoctors().then(setDoctors); // Refresh the list
     }
   };
@@ -37,7 +37,7 @@ const ManageDoctors = () => {
             </thead>
             <tbody>
               {doctors.map((doc, idx) => (
-                <tr key={doc.id || idx} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                <tr key={doc._id || idx} style={{ borderBottom: '1px solid #e2e8f0' }}>
                   <td style={{ padding: '1rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
                     <img src={doc.image} alt={doc.name} style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover' }} />
                     <span style={{ fontWeight: '500' }}>{doc.name}</span>
@@ -45,8 +45,8 @@ const ManageDoctors = () => {
                   <td style={{ padding: '1rem', color: 'var(--color-text)' }}>{doc.spec}</td>
                   <td style={{ padding: '1rem', color: 'var(--color-text)' }}>{doc.experience}</td>
                   <td style={{ padding: '1rem' }}>
-                    <Link to={`/admin/doctors/edit/${doc.id}`} className="btn btn-outline" style={{ padding: '0.25rem 0.75rem', fontSize: '0.9rem', marginRight: '0.5rem', display: 'inline-block' }}>Edit</Link>
-                    <button onClick={() => handleDelete(doc.id, doc.name)} className="btn btn-primary" style={{ padding: '0.25rem 0.75rem', fontSize: '0.9rem', background: '#ef4444', borderColor: '#ef4444' }}>Delete</button>
+                    <Link to={`/admin/doctors/edit/${doc._id}`} className="btn btn-outline" style={{ padding: '0.25rem 0.75rem', fontSize: '0.9rem', marginRight: '0.5rem', display: 'inline-block' }}>Edit</Link>
+                    <button onClick={() => handleDelete(doc._id, doc.name)} className="btn btn-primary" style={{ padding: '0.25rem 0.75rem', fontSize: '0.9rem', background: '#ef4444', borderColor: '#ef4444' }}>Delete</button>
                   </td>
                 </tr>
               ))}

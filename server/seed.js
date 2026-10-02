@@ -4,13 +4,16 @@ const Service = require('./models/Service');
 const dotenv = require('dotenv');
 
 const path = require('path');
+const dns = require('dns');
+dns.setServers(['8.8.8.8', '8.8.4.4']);
+
 dotenv.config({ path: path.join(__dirname, '.env') });
 
 const defaultDoctors = [
-  { id: 1, image: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=500&q=80', name: 'Dr. Sarah Johnson', spec: 'Cardiology', desc: 'Expert in adult cardiology and echocardiography with over 15 years of experience.', experience: '15+ Years', patientsTreated: '10,000+', education: 'MD - Harvard Medical School, Residency - Johns Hopkins Hospital', achievements: 'American Heart Association Award (2021)' },
-  { id: 2, image: 'https://images.unsplash.com/photo-1594824436998-d8f32f4c9c1b?w=500&q=80', name: 'Dr. Michael Chen', spec: 'Neurology', desc: 'Specializing in neurodegenerative disorders and stroke management.', experience: '12 Years', patientsTreated: '8,500+', education: 'MD - Stanford University, Fellowship - Mayo Clinic', achievements: 'Excellence in Neurology Research (2020)' },
-  { id: 3, image: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=500&q=80', name: 'Dr. Emily Williams', spec: 'Pediatrics', desc: 'Dedicated to providing comprehensive healthcare for children from birth to adolescence.', experience: '10 Years', patientsTreated: '15,000+', education: 'MD - UCSF, Residency - Boston Children\'s Hospital', achievements: 'Best Pediatrician - Local Health Magazine (2022)' },
-  { id: 4, image: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=500&q=80', name: 'Dr. James Anderson', spec: 'Orthopedics', desc: 'Focuses on sports medicine and joint replacement surgeries.', experience: '18 Years', patientsTreated: '12,000+', education: 'MD - University of Pennsylvania, Fellowship - Hospital for Special Surgery', achievements: 'Top Orthopedic Surgeon (2019)' },
+  { id: 1, image: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=500&q=80', name: 'Dr. Arjun Mehta', spec: 'Cardiology', desc: 'Expert in adult cardiology and echocardiography with over 15 years of experience.', experience: '15+ Years', patientsTreated: '10,000+', education: 'MBBS - AIIMS New Delhi, MD - Cardiology', achievements: 'National Medical Excellence Award (2021)' },
+  { id: 2, image: 'https://images.unsplash.com/photo-1594824436998-d8f32f4c9c1b?w=500&q=80', name: 'Dr. Ananya Sharma', spec: 'Neurology', desc: 'Specializing in neurodegenerative disorders and stroke management.', experience: '12 Years', patientsTreated: '8,500+', education: 'MBBS - CMC Vellore, DM - Neurology', achievements: 'Excellence in Neurology Research (2020)' },
+  { id: 3, image: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=500&q=80', name: 'Dr. Riya Kapoor', spec: 'Pediatrics', desc: 'Dedicated to providing comprehensive healthcare for children from birth to adolescence.', experience: '10 Years', patientsTreated: '15,000+', education: 'MBBS - JIPMER, MD - Pediatrics', achievements: 'Best Pediatrician - Local Health Magazine (2022)' },
+  { id: 4, image: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=500&q=80', name: 'Dr. Rahul Verma', spec: 'Orthopedics', desc: 'Focuses on sports medicine and joint replacement surgeries.', experience: '18 Years', patientsTreated: '12,000+', education: 'MBBS - KEM Hospital, MS - Orthopedics', achievements: 'Top Orthopedic Surgeon (2019)' },
   { id: 5, image: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=500&q=80', name: 'Dr. Piyush Agarwal', spec: 'Dermatologist', desc: 'Specializing in medical and cosmetic dermatology with expertise in skin cancer and advanced treatments.', experience: '10+ Years', patientsTreated: '15,000+', education: 'MBBS - AIIMS, MD Dermatology - Safdarjung Hospital', achievements: 'Awarded Best Dermatologist by Indian Medical Association (2022)' }
 ];
 
