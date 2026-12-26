@@ -38,12 +38,16 @@ import AdminLoginHistory from './pages/admin/AdminLoginHistory';
 import AdminPayments from './pages/admin/AdminPayments';
 import AdminReports from './pages/admin/AdminReports';
 
+// Doctor Portal Pages
+import DoctorLogin from './pages/doctor/DoctorLogin';
+import DoctorPanel from './pages/doctor/DoctorPanel';
+
 // Main layout for public pages
 const MainLayout = () => {
   return (
     <>
       <Navbar />
-      <div style={{ paddingTop: '80px', minHeight: 'calc(100vh - 200px)' }}> 
+      <div style={{ paddingTop: '74px', minHeight: 'calc(100vh - 200px)' }}> 
         <Outlet />
       </div>
       <Footer />
@@ -56,7 +60,7 @@ const AdminLayout = () => {
   return (
     <>
       <AdminNavbar />
-      <div style={{ paddingTop: '80px', paddingBottom: '2rem', minHeight: 'calc(100vh - 80px)' }}>
+      <div style={{ paddingTop: '74px', paddingBottom: '2rem', minHeight: 'calc(100vh - 74px)' }}>
         <Outlet />
       </div>
     </>
@@ -112,6 +116,10 @@ function App() {
         {/* Standalone Pages */}
         <Route path="/login" element={<Login />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+
+        {/* Doctor Portal Routes */}
+        <Route path="/doctorpanellogin" element={<DoctorLogin />} />
+        <Route path="/doctorpanel" element={<DoctorPanel />} />
       </Routes>
     </Router>
     </AuthProvider>

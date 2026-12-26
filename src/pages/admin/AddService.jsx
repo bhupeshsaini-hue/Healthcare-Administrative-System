@@ -11,16 +11,21 @@ const AddService = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.title || !formData.desc) return alert('Title and Description are required');
     
-    addService({
-      title: formData.title,
-      desc: formData.desc
-    });
+    try {
+      await addService({
+        title: formData.title,
+        desc: formData.desc
+      });
 
-    navigate('/admin/services');
+      navigate('/admin/services');
+    } catch (err) {
+      console.error(err);
+      alert('Failed to add service to Firebase');
+    }
   };
 
   return (

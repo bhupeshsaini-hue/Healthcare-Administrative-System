@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.env
+.env.*
+server
+Doctor1
+Doctor2
+Doctor3
+Doctor4
+QR
+urls.json
+en_urls.json

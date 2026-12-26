@@ -1,23 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import GlassCard from '../../components/GlassCard';
 import { useAuth } from '../../context/AuthContext';
-import { auth } from '../../firebase';
+import { getAllUsers, setUserRole } from '../../data/mockData';
 
 const AdminManagement = () => {
   const { currentUser } = useAuth();
   const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const fetchUsers = async () => {
     try {
-      const token = await auth.currentUser?.getIdToken();
-      const res = await fetch('http://localhost:5000/api/users', {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (res.ok) {
-        setUsers(await res.json());
-      }
+      setLoading(true);
+      const data = await getAllUsers();
+      setUsers(data || []);
     } catch (err) {
       console.error(err);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -28,33 +27,24 @@ const AdminManagement = () => {
   const handleMakeAdmin = async (id, name) => {
     if (!window.confirm(`Promote ${name} to Admin?`)) return;
     try {
-      const token = await auth.currentUser?.getIdToken();
-      const res = await fetch(`http://localhost:5000/api/users/${id}/make-admin`, {
-        method: 'PUT',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (res.ok) fetchUsers();
-      else alert(await res.text());
+      await setUserRole(id, 'admin');
+      alert(`${name} is now an Admin!`);
+      fetchUsers();
     } catch (err) {
       console.error(err);
+      alert('Failed to promote user to Admin.');
     }
   };
 
   const handleRevokeAdmin = async (id, name) => {
     if (!window.confirm(`Revoke Admin role for ${name}?`)) return;
     try {
-      const token = await auth.currentUser?.getIdToken();
-      const res = await fetch(`http://localhost:5000/api/users/${id}/revoke-admin`, {
-        method: 'PUT',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      if (res.ok) fetchUsers();
-      else {
-        const errorData = await res.json();
-        alert(errorData.message);
-      }
+      await setUserRole(id, 'user');
+      alert(`Admin role revoked for ${name}.`);
+      fetchUsers();
     } catch (err) {
       console.error(err);
+      alert('Failed to revoke Admin role.');
     }
   };
 
@@ -62,43 +52,61 @@ const AdminManagement = () => {
     <div className="container" style={{ padding: '2rem 0' }}>
       <h1 style={{ color: 'var(--color-primary-dark)', marginBottom: '2rem' }}>Admin Management</h1>
       <GlassCard style={{ padding: '2rem', overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-          <thead>
-            <tr style={{ borderBottom: '2px solid var(--color-primary-light)' }}>
-              <th style={{ padding: '1rem' }}>Name</th>
-              <th style={{ padding: '1rem' }}>Email</th>
-              <th style={{ padding: '1rem' }}>Role</th>
-              <th style={{ padding: '1rem' }}>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.map(u => (
-              <tr key={u._id} style={{ borderBottom: '1px solid #e2e8f0' }}>
-                <td style={{ padding: '1rem' }}>{u.name}</td>
-                <td style={{ padding: '1rem' }}>{u.email}</td>
-                <td style={{ padding: '1rem' }}>
-                  <span style={{ 
-                    background: u.role === 'admin' ? '#fef08a' : '#f1f5f9',
-                    color: u.role === 'admin' ? '#854d0e' : '#475569',
-                    padding: '0.2rem 0.5rem',
-                    borderRadius: '4px',
-                    fontWeight: 'bold',
-                    fontSize: '0.85rem'
-                  }}>
-                    {u.role.toUpperCase()}
-                  </span>
-                </td>
-                <td style={{ padding: '1rem' }}>
-                  {u.role === 'user' ? (
-                    <button onClick={() => handleMakeAdmin(u._id, u.name)} className="btn btn-outline" style={{ fontSize: '0.85rem', padding: '0.3rem 0.6rem' }}>Make Admin</button>
-                  ) : (
-                    <button onClick={() => handleRevokeAdmin(u._id, u.name)} className="btn btn-primary" style={{ fontSize: '0.85rem', padding: '0.3rem 0.6rem', background: '#ef4444', borderColor: '#ef4444' }}>Revoke Admin</button>
-                  )}
-                </td>
+        {loading ? (
+          <p style={{ textAlign: 'center', padding: '2rem' }}>Loading users from Firebase...</p>
+        ) : users.length === 0 ? (
+          <p style={{ textAlign: 'center', padding: '2rem', color: 'var(--color-text-light)' }}>No users found.</p>
+        ) : (
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+            <thead>
+              <tr style={{ borderBottom: '2px solid var(--color-primary-light)' }}>
+                <th style={{ padding: '1rem' }}>Name</th>
+                <th style={{ padding: '1rem' }}>Email</th>
+                <th style={{ padding: '1rem' }}>Current Role</th>
+                <th style={{ padding: '1rem' }}>Action</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {users.map(u => (
+                <tr key={u.id || u._id} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                  <td style={{ padding: '1rem' }}>{u.name || 'User'}</td>
+                  <td style={{ padding: '1rem' }}>{u.email}</td>
+                  <td style={{ padding: '1rem' }}>
+                    <span style={{ 
+                      padding: '0.2rem 0.5rem', 
+                      borderRadius: '4px', 
+                      fontSize: '0.85rem',
+                      background: u.role === 'admin' ? '#fef3c7' : '#e0f2fe',
+                      color: u.role === 'admin' ? '#b45309' : '#0369a1',
+                      fontWeight: 'bold'
+                    }}>
+                      {u.role || 'user'}
+                    </span>
+                  </td>
+                  <td style={{ padding: '1rem' }}>
+                    {u.role === 'admin' ? (
+                      <button 
+                        onClick={() => handleRevokeAdmin(u.id || u._id, u.name || u.email)}
+                        className="btn btn-outline"
+                        style={{ padding: '0.25rem 0.75rem', fontSize: '0.85rem', color: '#ef4444', borderColor: '#ef4444' }}
+                      >
+                        Demote to User
+                      </button>
+                    ) : (
+                      <button 
+                        onClick={() => handleMakeAdmin(u.id || u._id, u.name || u.email)}
+                        className="btn btn-primary"
+                        style={{ padding: '0.25rem 0.75rem', fontSize: '0.85rem' }}
+                      >
+                        Promote to Admin
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </GlassCard>
     </div>
   );

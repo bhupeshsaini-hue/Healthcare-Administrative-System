@@ -47,6 +47,7 @@ const Footer = () => {
               <li><div style={{ color: 'var(--color-primary)', fontSize: '0.8rem', marginRight: '5px' }}>➔</div><Link to="/services">Services</Link></li>
               <li><div style={{ color: 'var(--color-primary)', fontSize: '0.8rem', marginRight: '5px' }}>➔</div><Link to="/contact">Contact</Link></li>
               <li><div style={{ color: 'var(--color-primary)', fontSize: '0.8rem', marginRight: '5px' }}>➔</div><Link to="/appointments">Appointments</Link></li>
+              <li><div style={{ color: 'var(--color-primary)', fontSize: '0.8rem', marginRight: '5px' }}>➔</div><Link to="/doctorpanellogin">Doctor Portal</Link></li>
             </ul>
           </div>
 

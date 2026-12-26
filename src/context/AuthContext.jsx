@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth } from '../firebase';
+import { syncUserProfile } from '../services/firestoreService';
 
 const AuthContext = createContext();
 
@@ -10,7 +11,7 @@ export function useAuth() {
 
 export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
-  const [mongoUser, setMongoUser] = useState(null);
+  const [userProfile, setUserProfile] = useState(null);
   const [userRole, setUserRole] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -19,37 +20,17 @@ export function AuthProvider({ children }) {
       if (user) {
         setCurrentUser(user);
         try {
-          const token = await user.getIdToken();
-          // Sync with our backend MongoDB
-          const response = await fetch('http://localhost:5000/api/auth/sync', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify({
-              firebaseUid: user.uid,
-              name: user.displayName || user.email.split('@')[0],
-              email: user.email,
-              phone: user.phoneNumber || '',
-              photoURL: user.photoURL || ''
-            })
-          });
-          
-          if (response.ok) {
-            const data = await response.json();
-            setMongoUser(data);
-            setUserRole(data.role);
-          } else {
-            setUserRole('user');
-          }
+          // Sync directly with Firebase Firestore
+          const profile = await syncUserProfile(user);
+          setUserProfile(profile);
+          setUserRole(profile.role || 'user');
         } catch (error) {
-          console.error("Error fetching user role from backend:", error);
+          console.error("Error fetching user profile from Firestore:", error);
           setUserRole('user');
         }
       } else {
         setCurrentUser(null);
-        setMongoUser(null);
+        setUserProfile(null);
         setUserRole(null);
       }
       setLoading(false);
@@ -64,7 +45,8 @@ export function AuthProvider({ children }) {
 
   const value = {
     currentUser,
-    mongoUser,
+    mongoUser: userProfile, // Kept for backwards compatibility
+    userProfile,
     userRole,
     isAdmin: userRole === 'admin',
     isAuthenticated: !!currentUser,

@@ -73,7 +73,9 @@ const EditDoctor = () => {
       if (selectedFile) {
         const uploadRes = await uploadImage(selectedFile);
         if (uploadRes.url) {
-          finalImageUrl = `http://localhost:5000${uploadRes.url}`;
+          finalImageUrl = uploadRes.url.startsWith('http') || uploadRes.url.startsWith('data:') 
+            ? uploadRes.url 
+            : `http://localhost:5000${uploadRes.url}`;
         } else if (uploadRes.error) {
           alert('Upload failed: ' + uploadRes.error);
           setIsSaving(false);

@@ -7,7 +7,7 @@ const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated, logout, isAdmin, currentUser } = useAuth();
-  const isSuperAdmin = currentUser && currentUser.email === 'bhupeshsaini112@gmail.com';
+  const isSuperAdmin = currentUser && (currentUser.email === 'bhupeshsaini112@gmail.com' || currentUser.email === 'admin@medicare.com');
   const showAdminLink = isAdmin || isSuperAdmin;
 
   const handleLogout = async () => {
@@ -31,13 +31,19 @@ const Navbar = () => {
   return (
     <nav className="navbar">
       <div className="container">
-        <Link to="/" className="navbar-brand">
+        <Link to="/" className="navbar-brand" onClick={() => setIsMobileMenuOpen(false)}>
           <img src="/assets/logo.png" alt="MediCare+ Logo" />
-          <span style={{ color: '#10b981' }}>MediCare+</span>
+          <span>MediCare<span style={{ color: '#34d399' }}>+</span></span>
         </Link>
-        <button className="mobile-menu-btn" onClick={toggleMenu}>
-          ☰
+
+        <button 
+          className="mobile-menu-btn" 
+          onClick={toggleMenu} 
+          aria-label="Toggle navigation"
+        >
+          {isMobileMenuOpen ? '✕' : '☰'}
         </button>
+
         <ul className={`nav-links ${isMobileMenuOpen ? 'show' : ''}`}>
           <li><Link to="/" className={isActive('/')} onClick={() => setIsMobileMenuOpen(false)}>Home</Link></li>
           <li><Link to="/doctors" className={isActive('/doctors')} onClick={() => setIsMobileMenuOpen(false)}>Doctors</Link></li>
@@ -46,19 +52,19 @@ const Navbar = () => {
           <li><Link to="/contact" className={isActive('/contact')} onClick={() => setIsMobileMenuOpen(false)}>Contact</Link></li>
           {!isAuthenticated ? (
             <li>
-              <Link to="/login" className="btn btn-outline" style={{ color: 'white', borderColor: 'white' }} onClick={() => setIsMobileMenuOpen(false)}>
+              <Link to="/login" className="btn btn-outline" onClick={() => setIsMobileMenuOpen(false)}>
                 Login
               </Link>
             </li>
           ) : (
             <>
               {showAdminLink && (
-                <li><Link to="/admin" className={isActive('/admin')} onClick={() => setIsMobileMenuOpen(false)}>Admin Panel</Link></li>
+                <li><Link to="/admin" className={isActive('/admin')} onClick={() => setIsMobileMenuOpen(false)}>Admin</Link></li>
               )}
-              <li><Link to="/my-appointments" className={isActive('/my-appointments')} onClick={() => setIsMobileMenuOpen(false)}>My Appointments</Link></li>
+              <li><Link to="/my-appointments" className={isActive('/my-appointments')} onClick={() => setIsMobileMenuOpen(false)}>Appointments</Link></li>
               <li><Link to="/profile" className={isActive('/profile')} onClick={() => setIsMobileMenuOpen(false)}>Profile</Link></li>
               <li>
-                <button className="btn btn-outline" style={{ color: 'white', borderColor: 'white', cursor: 'pointer', background: 'transparent' }} onClick={handleLogout}>
+                <button className="btn btn-outline" onClick={handleLogout}>
                   Logout
                 </button>
               </li>

@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { auth, db } from '../firebase';
+import { auth } from '../firebase';
 import { 
   createUserWithEmailAndPassword, 
   signInWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup
 } from "firebase/auth";
+import { syncUserProfile } from '../services/firestoreService';
 import '../styles/Login.css';
 
 const Login = () => {
@@ -16,10 +17,7 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
-  const [showOtpScreen, setShowOtpScreen] = useState(false);
-  const [generatedOtp, setGeneratedOtp] = useState('');
-  const [userOtpInput, setUserOtpInput] = useState('');
-  const [isOtpSending, setIsOtpSending] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const getErrorMessage = (error) => {
     switch (error.code) {
@@ -42,147 +40,38 @@ const Login = () => {
 
   const handleRedirect = async (userId, user, customName = '', customPhone = '') => {
     try {
-      const token = await user.getIdToken();
-      const response = await fetch('http://localhost:5000/api/auth/sync', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          firebaseUid: user.uid,
-          name: customName || user.displayName || user.email.split('@')[0],
-          email: user.email,
-          phone: customPhone || user.phoneNumber || '',
-          photoURL: user.photoURL || ''
-        })
-      });
-      
-      if (response.ok) {
-        const mongoUser = await response.json();
-        if (mongoUser.role === 'admin') {
-          navigate('/admin');
-        } else {
-          // If first-time user and hasn't paid, we could route to payment, but for now just go home
-          navigate('/');
-        }
+      const profile = await syncUserProfile(user, { customName, customPhone });
+      if (profile && profile.role === 'admin') {
+        navigate('/admin');
       } else {
         navigate('/');
       }
     } catch (error) {
+      console.error('Redirect sync error:', error);
       navigate('/');
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
     try {
       if (isSignUp) {
-        if (!showOtpScreen) {
-          // Phase 1: Generate OTP and send via EmailJS
-          try {
-            const res = await fetch('http://localhost:5000/api/auth/send-otp', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email, name: fullName })
-            });
-            if (res.ok) {
-              setShowOtpScreen(true);
-              alert('OTP sent to your email! Please check your inbox.');
-            } else {
-              const errorData = await res.json();
-              alert(errorData.error || 'Failed to send OTP.');
-            }
-          } catch (error) {
-            console.error("Failed to send OTP:", error);
-            alert("Network Error: Failed to send OTP.");
-          } finally {
-            setIsOtpSending(false);
-          }
-          return;
-        }
-
-        // Phase 2: Verify OTP and create account
-        try {
-          const res = await fetch('http://localhost:5000/api/auth/verify-otp', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, otp: userOtpInput })
-          });
-          
-          if (!res.ok) {
-            const errorData = await res.json();
-            alert(errorData.error || "Invalid OTP. Please try again.");
-            return;
-          }
-
-          const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-          const user = userCredential.user;
-          
-          alert('Account created successfully!');
-          sessionStorage.setItem('2fa_verified', 'true');
-          await handleRedirect(user.uid, user, fullName, phone);
-        } catch (error) {
-          console.error(error.code || error, error.message || "");
-          if (error.code) alert(getErrorMessage(error));
-          else alert("Failed to verify OTP.");
-        }
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+        alert('Account created successfully!');
+        sessionStorage.setItem('2fa_verified', 'true');
+        await handleRedirect(user.uid, user, fullName, phone);
       } else {
-        if (!showOtpScreen) {
-          // Phase 1 Login: Verify credentials and send OTP
-          const userCredential = await signInWithEmailAndPassword(auth, email, password);
-          
-          setIsOtpSending(true);
-          try {
-            const res = await fetch('http://localhost:5000/api/auth/send-otp', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email, name: userCredential.user.displayName || email })
-            });
-            if (res.ok) {
-              setShowOtpScreen(true);
-              alert('OTP sent to your email! Please check your inbox.');
-            } else {
-              const errorData = await res.json();
-              alert(errorData.error || 'Failed to send OTP.');
-            }
-          } catch (error) {
-            console.error("Failed to send OTP:", error);
-            alert("Network Error: Failed to send OTP.");
-          } finally {
-            setIsOtpSending(false);
-          }
-          return;
-        }
-
-        // Phase 2 Login: Verify OTP
-        try {
-          const res = await fetch('http://localhost:5000/api/auth/verify-otp', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, otp: userOtpInput })
-          });
-          
-          if (!res.ok) {
-            const errorData = await res.json();
-            alert(errorData.error || "Invalid OTP. Please try again.");
-            return;
-          }
-
-          sessionStorage.setItem('2fa_verified', 'true');
-          if (auth.currentUser) {
-             await handleRedirect(auth.currentUser.uid, auth.currentUser);
-          } else {
-             navigate('/');
-          }
-        } catch (error) {
-          console.error(error);
-          alert("Failed to verify OTP.");
-        }
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        sessionStorage.setItem('2fa_verified', 'true');
+        await handleRedirect(userCredential.user.uid, userCredential.user);
       }
     } catch (error) {
-      console.error(error.code, error.message);
+      console.error(error.code || error, error.message || "");
       alert(getErrorMessage(error));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -191,7 +80,6 @@ const Login = () => {
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
-
       await handleRedirect(user.uid, user);
     } catch (error) {
       console.error(error.code, error.message);
@@ -202,8 +90,6 @@ const Login = () => {
   const toggleForm = (e) => {
     e.preventDefault();
     setIsSignUp(!isSignUp);
-    setShowOtpScreen(false);
-    setUserOtpInput('');
   };
 
   return (
@@ -219,96 +105,97 @@ const Login = () => {
           </p>
           
           <form onSubmit={handleSubmit} className="login-form">
-            {isSignUp && !showOtpScreen && (
+            {isSignUp && (
               <>
                 <div className="form-group">
                   <label className="form-label" htmlFor="fullName">Full Name</label>
-                  <input type="text" id="fullName" className="form-control" required placeholder="John Doe" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                  <input 
+                    type="text" 
+                    id="fullName" 
+                    className="form-control" 
+                    required 
+                    placeholder="John Doe" 
+                    value={fullName} 
+                    onChange={(e) => setFullName(e.target.value)} 
+                  />
                 </div>
                 <div className="form-group">
                   <label className="form-label" htmlFor="phone">Phone Number</label>
-                  <input type="tel" id="phone" className="form-control" required placeholder="+1 (555) 000-0000" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                  <input 
+                    type="tel" 
+                    id="phone" 
+                    className="form-control" 
+                    required 
+                    placeholder="+1 (555) 000-0000" 
+                    value={phone} 
+                    onChange={(e) => setPhone(e.target.value)} 
+                  />
                 </div>
               </>
             )}
 
-            {showOtpScreen ? (
-              <div className="form-group" style={{ marginBottom: '1.5rem' }}>
-                <label className="form-label" htmlFor="otp">Enter 6-digit OTP</label>
-                <input 
-                  type="text" 
-                  id="otp" 
-                  className="form-control" 
-                  required 
-                  placeholder="123456"
-                  maxLength="6"
-                  value={userOtpInput}
-                  onChange={(e) => setUserOtpInput(e.target.value)} 
-                />
+            <div className="form-group">
+              <label className="form-label" htmlFor="email">Email Address</label>
+              <input 
+                type="email" 
+                id="email" 
+                className="form-control" 
+                required 
+                placeholder="name@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+
+            <div className="form-group">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label className="form-label" htmlFor="password">Password</label>
+                {!isSignUp && (
+                  <Link to="/forgot-password" className="forgot-password-link">
+                    Forgot?
+                  </Link>
+                )}
               </div>
-            ) : (
-              <>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="email">Email Address</label>
-                  <input 
-                    type="email" 
-                    id="email" 
-                    className="form-control" 
-                    required 
-                    placeholder="patient@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)} 
-                  />
-                </div>
-                <div className="form-group" style={{ marginBottom: isSignUp ? '1.5rem' : '0.5rem' }}>
-                  <label className="form-label" htmlFor="password">Password</label>
-                  <input 
-                    type="password" 
-                    id="password" 
-                    className="form-control" 
-                    required 
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)} 
-                  />
-                </div>
-              </>
-            )}
-            
-            {!isSignUp && (
-              <Link to="/forgot-password" className="forgot-password-link">Forgot Password?</Link>
-            )}
-            
-            <button type="submit" className="btn btn-primary login-submit-btn" disabled={isOtpSending}>
-              {isOtpSending ? 'Sending OTP...' : (showOtpScreen ? (isSignUp ? 'Verify & Sign Up' : 'Verify & Sign In') : (isSignUp ? 'Continue' : 'Sign In'))}
-            </button>
-
-            <div className="login-divider">
-              <div className="divider-line"></div>
-              <span className="divider-text">OR</span>
-              <div className="divider-line"></div>
+              <input 
+                type="password" 
+                id="password" 
+                className="form-control" 
+                required 
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
             </div>
 
-            <button 
-              type="button" 
-              onClick={handleGoogleLogin}
-              className="google-btn"
-            >
-              <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="google-btn-icon" />
-              Continue with Google
+            <button type="submit" className="btn btn-primary login-btn" disabled={loading}>
+              {loading ? 'Please wait...' : (isSignUp ? 'Create Account' : 'Sign In')}
             </button>
-            
-            <div className="toggle-form-text">
-              {isSignUp ? 'Already have an account? ' : "Don't have an account? "}
-              <a href="#" onClick={toggleForm} className="toggle-form-link">
-                {isSignUp ? 'Sign In' : 'Sign Up'}
-              </a>
-            </div>
           </form>
-          
-          <Link to="/" className="back-home-link">
-            ← Back to Home
-          </Link>
+
+          <div className="divider">
+            <span>OR</span>
+          </div>
+
+          <button 
+            type="button" 
+            onClick={handleGoogleLogin} 
+            className="btn btn-outline google-btn"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
+            </svg>
+            Continue with Google
+          </button>
+
+          <p className="login-toggle-text">
+            {isSignUp ? 'Already have an account?' : "Don't have an account?"}{' '}
+            <a href="#toggle" onClick={toggleForm} className="login-toggle-link">
+              {isSignUp ? 'Sign In' : 'Sign Up'}
+            </a>
+          </p>
         </div>
       </div>
     </div>
@@ -316,4 +203,3 @@ const Login = () => {
 };
 
 export default Login;
-

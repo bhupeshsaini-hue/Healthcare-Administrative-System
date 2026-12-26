@@ -11,21 +11,26 @@ const AddDoctor = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name || !formData.spec) return alert('Name and Specialization are required');
     
     // Add prefix if missing
     const nameWithPrefix = formData.name.startsWith('Dr.') ? formData.name : `Dr. ${formData.name}`;
     
-    addDoctor({
-      name: nameWithPrefix,
-      spec: formData.spec,
-      experience: formData.experience,
-      desc: formData.desc || `Specializing in ${formData.spec}.`
-    });
+    try {
+      await addDoctor({
+        name: nameWithPrefix,
+        spec: formData.spec,
+        experience: formData.experience,
+        desc: formData.desc || `Specializing in ${formData.spec}.`
+      });
 
-    navigate('/admin/doctors');
+      navigate('/admin/doctors');
+    } catch (err) {
+      console.error(err);
+      alert('Failed to add doctor to Firebase');
+    }
   };
 
   return (

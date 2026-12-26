@@ -1,23 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import GlassCard from '../components/GlassCard';
 import { useAuth } from '../context/AuthContext';
-import { auth } from '../firebase';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom'; 
+import { getMyAppointments } from '../data/mockData';
 
 const MyAppointments = () => {
   const { currentUser } = useAuth();
   const [appointments, setAppointments] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchAppointments = async () => {
       try {
-        const token = await auth.currentUser?.getIdToken();
-        const res = await fetch('http://localhost:5000/api/appointments/my-appointments', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (res.ok) setAppointments(await res.json());
+        setLoading(true);
+        if (currentUser) {
+          const list = await getMyAppointments(currentUser.email, currentUser.uid);
+          setAppointments(list);
+        }
       } catch (err) {
-        console.error(err);
+        console.error('Error fetching appointments:', err);
+      } finally {
+        setLoading(false);
       }
     };
     if (currentUser) {
@@ -29,15 +32,19 @@ const MyAppointments = () => {
     <div className="container" style={{ padding: '2rem 0' }}>
       <h1 style={{ color: 'var(--color-primary-dark)', marginBottom: '2rem' }}>My Appointments</h1>
       
-      {appointments.length === 0 ? (
+      {loading ? (
+        <GlassCard style={{ padding: '2rem', textAlign: 'center' }}>
+          <p>Loading appointments...</p>
+        </GlassCard>
+      ) : appointments.length === 0 ? (
         <GlassCard style={{ padding: '2rem', textAlign: 'center' }}>
           <p>You have no appointments booked.</p>
           <Link to="/appointments" className="btn btn-primary" style={{ marginTop: '1rem' }}>Book Now</Link>
         </GlassCard>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
-          {appointments.map(appt => (
-            <GlassCard key={appt._id} style={{ padding: '1.5rem' }}>
+          {appointments.map((appt, idx) => (
+            <GlassCard key={appt.id || appt._id || idx} style={{ padding: '1.5rem' }}>
               <h3 style={{ margin: '0 0 1rem 0', color: 'var(--color-primary-dark)' }}>{appt.serviceName || appt.department}</h3>
               <p><strong>Doctor:</strong> {appt.doctorName || 'Any Available'}</p>
               <p><strong>Date:</strong> {appt.date}</p>

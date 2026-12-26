@@ -48,22 +48,22 @@ const DoctorProfile = () => {
   }
 
   return (
-    <div style={{ background: 'var(--color-bg-light)', minHeight: '100vh', padding: '60px 20px', paddingTop: '100px' }}>
+    <div style={{ background: 'var(--color-bg-light)', minHeight: 'calc(100vh - 80px)', padding: '2.5rem 1rem' }}>
       <div className="container" style={{ maxWidth: '800px', margin: '0 auto' }}>
         
         {/* Back Button */}
         <button 
           onClick={() => navigate('/doctors')} 
-          style={{ background: 'none', border: 'none', color: 'var(--color-primary)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '2rem', fontSize: '1rem', fontWeight: 'bold' }}
+          style={{ background: 'none', border: 'none', color: 'var(--color-primary)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem', fontSize: '18px', fontWeight: 'bold' }}
         >
           &larr; Back to all doctors
         </button>
 
-        <GlassCard animate style={{ padding: '3rem', borderRadius: '24px' }}>
+        <GlassCard animate style={{ padding: '2.5rem 2rem', borderRadius: '20px' }}>
           
           {/* Header Section */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', borderBottom: '1px solid var(--color-border)', paddingBottom: '2rem', marginBottom: '2rem' }}>
-            <div style={{ width: '180px', height: '180px', borderRadius: '50%', overflow: 'hidden', border: '6px solid white', boxShadow: 'var(--shadow-lg)', marginBottom: '1.5rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', borderBottom: '1px solid var(--color-border)', paddingBottom: '1.5rem', marginBottom: '1.5rem' }}>
+            <div style={{ width: '140px', height: '140px', borderRadius: '50%', overflow: 'hidden', border: '4px solid white', boxShadow: 'var(--shadow-md)', marginBottom: '1.25rem' }}>
               <img 
                 src={doctor.image || 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=200&h=200'} 
                 alt={doctor.name} 
@@ -71,13 +71,13 @@ const DoctorProfile = () => {
               />
             </div>
             
-            <h1 style={{ fontSize: '2.5rem', color: 'var(--color-primary-dark)', marginBottom: '0.5rem' }}>{doctor.name}</h1>
+            <h1 style={{ fontSize: '1.8rem', color: 'var(--color-primary-dark)', marginBottom: '0.5rem' }}>{doctor.name}</h1>
             
-            <div style={{ background: 'var(--color-primary)', color: 'white', padding: '0.4rem 1.2rem', borderRadius: '999px', fontSize: '0.9rem', fontWeight: 'bold', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '1.5rem' }}>
+            <div style={{ background: 'var(--color-primary)', color: 'white', padding: '0.35rem 1.1rem', borderRadius: '999px', fontSize: '17px', fontWeight: 'bold', letterSpacing: '0.5px', textTransform: 'uppercase', marginBottom: '1rem' }}>
               {doctor.spec}
             </div>
 
-            <p style={{ fontSize: '1.1rem', color: 'var(--color-text)', maxWidth: '600px', fontStyle: 'italic', lineHeight: '1.6' }}>
+            <p style={{ fontSize: '19px', color: 'var(--color-text-light)', maxWidth: '600px', fontStyle: 'italic', lineHeight: '1.6' }}>
               "{doctor.desc || 'Committed to providing compassionate and comprehensive medical care.'}"
             </p>
           </div>

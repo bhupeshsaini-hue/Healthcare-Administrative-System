@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import GlassCard from '../../components/GlassCard';
 import { useAuth } from '../../context/AuthContext';
-import { auth } from '../../firebase';
+import { getAdminStats } from '../../data/mockData';
 
 const Dashboard = () => {
   const { currentUser } = useAuth();
@@ -15,80 +15,89 @@ const Dashboard = () => {
     recentAppointments: [],
     recentLogins: []
   });
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const token = await auth.currentUser?.getIdToken();
-        const res = await fetch('http://localhost:5000/api/admin/stats', {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        });
-        if (res.ok) {
-          const data = await res.json();
+        setLoading(true);
+        const data = await getAdminStats();
+        if (data) {
           setStats(data);
         }
       } catch (error) {
-        console.error('Failed to fetch dashboard stats', error);
+        console.error('Failed to fetch dashboard stats from Firebase', error);
+      } finally {
+        setLoading(false);
       }
     };
     fetchStats();
   }, [currentUser]);
 
   return (
-    <div className="container" style={{ padding: '2rem 0' }}>
-      <h1 style={{ color: 'var(--color-primary-dark)', marginBottom: '2rem' }}>Admin Dashboard</h1>
+    <div className="container" style={{ padding: '1.75rem 0' }}>
+      <h1 style={{ color: 'var(--color-primary-dark)', marginBottom: '1.25rem', fontSize: '1.75rem' }}>Admin Dashboard</h1>
       
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '2rem', marginBottom: '3rem' }}>
-        <GlassCard>
-          <h3 style={{ color: 'var(--color-text-light)', fontSize: '1.2rem' }}>Total Users</h3>
-          <p style={{ fontSize: '2.5rem', color: 'var(--color-primary)', margin: 0 }}>{stats.totalUsers}</p>
-          <small style={{ color: 'var(--color-text-light)' }}>{stats.paidUsers} Paid</small>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginBottom: '1.75rem' }}>
+        <GlassCard style={{ padding: '1rem' }}>
+          <h3 style={{ color: 'var(--color-text-light)', fontSize: '0.95rem', margin: '0 0 0.25rem 0' }}>Total Users</h3>
+          <p style={{ fontSize: '1.8rem', color: 'var(--color-primary)', fontWeight: 'bold', margin: '0 0 0.25rem 0' }}>
+            {loading ? '...' : stats.totalUsers}
+          </p>
+          <small style={{ color: 'var(--color-text-light)' }}>{stats.totalAdmins} Admin(s)</small>
         </GlassCard>
-        <GlassCard>
-          <h3 style={{ color: 'var(--color-text-light)', fontSize: '1.2rem' }}>Total Doctors</h3>
-          <p style={{ fontSize: '2.5rem', color: 'var(--color-primary)', margin: 0 }}>{stats.totalDoctors}</p>
+        <GlassCard style={{ padding: '1rem' }}>
+          <h3 style={{ color: 'var(--color-text-light)', fontSize: '0.95rem', margin: '0 0 0.25rem 0' }}>Total Doctors</h3>
+          <p style={{ fontSize: '1.8rem', color: 'var(--color-primary)', fontWeight: 'bold', margin: '0 0 0.25rem 0' }}>
+            {loading ? '...' : stats.totalDoctors}
+          </p>
+          <small style={{ color: 'var(--color-text-light)' }}>Stored in Firebase</small>
         </GlassCard>
-        <GlassCard>
-          <h3 style={{ color: 'var(--color-text-light)', fontSize: '1.2rem' }}>Total Services</h3>
-          <p style={{ fontSize: '2.5rem', color: 'var(--color-primary)', margin: 0 }}>{stats.totalServices}</p>
+        <GlassCard style={{ padding: '1rem' }}>
+          <h3 style={{ color: 'var(--color-text-light)', fontSize: '0.95rem', margin: '0 0 0.25rem 0' }}>Total Services</h3>
+          <p style={{ fontSize: '1.8rem', color: 'var(--color-primary)', fontWeight: 'bold', margin: '0 0 0.25rem 0' }}>
+            {loading ? '...' : stats.totalServices}
+          </p>
+          <small style={{ color: 'var(--color-text-light)' }}>Stored in Firebase</small>
         </GlassCard>
-        <GlassCard>
-          <h3 style={{ color: 'var(--color-text-light)', fontSize: '1.2rem' }}>Total Appointments</h3>
-          <p style={{ fontSize: '2.5rem', color: 'var(--color-primary)', margin: 0 }}>{stats.totalAppointments}</p>
+        <GlassCard style={{ padding: '1rem' }}>
+          <h3 style={{ color: 'var(--color-text-light)', fontSize: '0.95rem', margin: '0 0 0.25rem 0' }}>Total Appointments</h3>
+          <p style={{ fontSize: '1.8rem', color: 'var(--color-primary)', fontWeight: 'bold', margin: '0 0 0.25rem 0' }}>
+            {loading ? '...' : stats.totalAppointments}
+          </p>
+          <small style={{ color: 'var(--color-text-light)' }}>Live Bookings</small>
         </GlassCard>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
-        <GlassCard>
-          <h2>Recent Appointments</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem' }}>
+        <GlassCard style={{ padding: '1.25rem' }}>
+          <h2 style={{ fontSize: '1.25rem', marginBottom: '0.75rem' }}>Recent Appointments</h2>
           {stats.recentAppointments.length === 0 ? (
-            <p style={{ color: 'var(--color-text-light)' }}>No recent appointments.</p>
+            <p style={{ color: 'var(--color-text-light)', fontSize: '14px', margin: 0 }}>No recent appointments.</p>
           ) : (
-            <ul style={{ listStyle: 'none', padding: 0 }}>
-              {stats.recentAppointments.map(appt => (
-                <li key={appt._id} style={{ borderBottom: '1px solid #e2e8f0', padding: '0.5rem 0' }}>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+              {stats.recentAppointments.map((appt, idx) => (
+                <li key={appt.id || appt._id || idx} style={{ borderBottom: '1px solid #e2e8f0', padding: '0.4rem 0', fontSize: '14.5px' }}>
                   <strong>{appt.patientName}</strong> - {appt.serviceName || appt.department} with {appt.doctorName || 'Any'}
                   <br/>
-                  <small>{appt.date} at {appt.time} - {appt.status}</small>
+                  <small style={{ color: 'var(--color-text-light)' }}>{appt.date} at {appt.time} - <span style={{ color: 'var(--color-primary)', fontWeight: '600' }}>{appt.status}</span></small>
                 </li>
               ))}
             </ul>
           )}
         </GlassCard>
 
-        <GlassCard>
-          <h2>Recent Logins</h2>
+        <GlassCard style={{ padding: '1.25rem' }}>
+          <h2 style={{ fontSize: '1.25rem', marginBottom: '0.75rem' }}>Registered Users</h2>
           {stats.recentLogins.length === 0 ? (
-            <p style={{ color: 'var(--color-text-light)' }}>No recent logins.</p>
+            <p style={{ color: 'var(--color-text-light)', fontSize: '14px', margin: 0 }}>No users registered yet.</p>
           ) : (
-            <ul style={{ listStyle: 'none', padding: 0 }}>
-              {stats.recentLogins.map(login => (
-                <li key={login._id} style={{ borderBottom: '1px solid #e2e8f0', padding: '0.5rem 0' }}>
-                  <strong>{login.name || login.email}</strong> ({login.role})
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+              {stats.recentLogins.map((user, idx) => (
+                <li key={user.id || user._id || idx} style={{ borderBottom: '1px solid #e2e8f0', padding: '0.4rem 0', fontSize: '14.5px' }}>
+                  <strong>{user.name || user.email}</strong> ({user.role || 'user'})
                   <br/>
-                  <small>{new Date(login.loginDate).toLocaleString()}</small>
+                  <small style={{ color: 'var(--color-text-light)' }}>{user.lastLogin ? new Date(user.lastLogin).toLocaleString() : 'Recently joined'}</small>
                 </li>
               ))}
             </ul>

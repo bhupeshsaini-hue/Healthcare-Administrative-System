@@ -4,7 +4,7 @@ import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 // Your web app's Firebase configuration
-const firebaseConfig = {
+const firebaseConfig = { 
     apiKey: "AIzaSyAxVmlKgqsX5jwNSchQ0aHzrSa0kMmWS3s",
     authDomain: "medicare-c9f0c.firebaseapp.com",
     projectId: "medicare-c9f0c",
@@ -17,4 +17,5 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+
 
